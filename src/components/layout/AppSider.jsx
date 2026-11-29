@@ -1,5 +1,14 @@
 import { ArrowDownOutlined, ArrowUpOutlined } from '@ant-design/icons'
-import { Card, Layout, List, Statistic, Tag, Typography } from 'antd'
+import {
+	Button,
+	Card,
+	Layout,
+	List,
+	Popconfirm,
+	Statistic,
+	Tag,
+	Typography,
+} from 'antd'
 
 import { useContext } from 'react'
 import CryptoContext from '../../context/crypto-context'
@@ -10,12 +19,12 @@ const siderStyle = {
 }
 
 export default function AppSider() {
-	const { assets } = useContext(CryptoContext)
+	const { assets, removeAsset } = useContext(CryptoContext)
 
 	return (
 		<Layout.Sider width='25%' style={siderStyle}>
-			{assets.map(asset => (
-				<Card key={asset.id} style={{ marginBottom: '1rem' }}>
+			{assets.map((asset, index) => (
+				<Card key={index} style={{ marginBottom: '1rem' }}>
 					<Statistic
 						title={capitalize(asset.id)}
 						value={asset.totalAmount}
@@ -33,7 +42,6 @@ export default function AppSider() {
 								withTag: true,
 							},
 							{ title: 'Asset Amount', value: asset.amount, isPlain: true },
-							// { title: 'Difference', value: asset.growPercent },
 						]}
 						renderItem={item => (
 							<List.Item>
@@ -54,6 +62,17 @@ export default function AppSider() {
 							</List.Item>
 						)}
 					/>
+					{/* 삭제 버튼: 확인창에서 삭제를 누르면 index번째 자산 삭제 */}
+					<Popconfirm
+						title='이 자산을 삭제할까요?'
+						okText='삭제'
+						cancelText='취소'
+						onConfirm={() => removeAsset(index)}
+					>
+						<Button danger size='small' style={{ marginTop: 8 }}>
+							삭제
+						</Button>
+					</Popconfirm>
 				</Card>
 			))}
 		</Layout.Sider>
