@@ -25,8 +25,9 @@ const columns = [
 export default function AssetsTable() {
 	const { assets } = useCrypto()
 
-	const data = assets.map(a => ({
-		key: a.id,
+	// 같은 코인을 여러 번 추가하면 id가 겹치므로 index를 key로 사용
+	const data = assets.map((a, index) => ({
+		key: index,
 		name: a.name,
 		price: a.price,
 		amount: a.amount,
