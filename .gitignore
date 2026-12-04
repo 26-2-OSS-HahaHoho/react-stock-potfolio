@@ -23,4 +23,7 @@ dist-ssr
 *.sln
 *.sw?
 .env
-.kis_token_*.json
+.kis_token_mock.json
+.kis_token_real.json
+.env*.local
+.vercel
