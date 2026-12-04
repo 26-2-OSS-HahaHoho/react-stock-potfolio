@@ -43,7 +43,7 @@ export default function AppHeader() {
         open={select}
         onSelect={handleSelect}
         onClick={() => setSelect((prev) => !prev)}
-        value="press / to open"
+        value="/ 키로 종목 검색"
         options={crypto.map((coin) => ({
           label: coin.name,
           value: coin.id,
@@ -61,7 +61,7 @@ export default function AppHeader() {
         )}
       />
       <Button type="primary" onClick={() => setDrawer(true)}>
-        Add Asset
+        자산 추가
       </Button>
 
       <Modal open={modal} onCancel={() => setModal(false)} footer={null}>
@@ -70,7 +70,7 @@ export default function AppHeader() {
 
       <Drawer
         width={600}
-        title="Add Asset"
+        title="자산 추가"
         onClose={() => setDrawer(false)}
         open={drawer}
         destroyOnClose

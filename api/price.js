@@ -80,6 +80,7 @@ export default async function handler(req, res) {
 			code: code,
 			price: Number(data.output.stck_prpr),
 			rate: Number(data.output.prdy_ctrt),
+			marketCap: Number(data.output.hts_avls) * 1e8, // hts_avls는 억원 단위
 		})
 	} catch (err) {
 		console.error(err) // 실제 원인은 vercel dev 터미널에서 확인

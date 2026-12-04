@@ -32,7 +32,7 @@ export function CryptoContextProvider({ children }) {
     for (const stock of stockList) {
       try {
         const data = await fetchPrice(stock.id);
-        result.push({ ...stock, price: data.price, rate: data.rate });
+        result.push({ ...stock, price: data.price, rate: data.rate, marketCap: data.marketCap });
       } catch (err) {
         // 실패하면 가격 0으로 두고 경고 메시지 저장
         result.push({ ...stock, price: 0, rate: 0 });

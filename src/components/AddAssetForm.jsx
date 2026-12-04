@@ -11,14 +11,15 @@ import {
 import { useRef, useState } from "react";
 import { useCrypto } from "../context/crypto-context";
 import CoinInfo from "./CoinInfo";
+import { addComma, formatWon } from "../utils";
 
 const validateMessages = {
-  required: "${label} is required!",
+  required: "${label}을(를) 입력해 주세요",
   types: {
-    number: "${label} in not valid number",
+    number: "${label}은(는) 숫자여야 해요",
   },
   number: {
-    range: "${label} must be between ${min} and ${max}",
+    range: "${label}은(는) ${min}에서 ${max} 사이여야 해요",
   },
 };
 
@@ -33,11 +34,11 @@ export default function AddAssetForm({ onClose }) {
     return (
       <Result
         status="success"
-        title="New Asset Added"
-        subTitle={`Added ${assetRef.current.amount} of ${coin.name} by price ${assetRef.current.price}`}
+        title="자산이 추가되었어요"
+        subTitle={`${coin.name} ${addComma(assetRef.current.amount)}주를 ${formatWon(assetRef.current.price)}에 추가했어요`}
         extra={[
           <Button type="primary" key="console" onClick={onClose}>
-            Close
+            닫기
           </Button>,
         ]}
       />
@@ -49,7 +50,7 @@ export default function AddAssetForm({ onClose }) {
       <Select
         style={{ width: "100%" }}
         onSelect={(v) => setCoin(crypto.find((c) => c.id === v))}
-        placeholder="Select stock"
+        placeholder="종목 선택"
         options={crypto.map((coin) => ({
           label: coin.name,
           value: coin.id,
@@ -118,7 +119,7 @@ export default function AddAssetForm({ onClose }) {
       <Divider />
 
       <Form.Item
-        label="Amount"
+        label="수량"
         name="amount"
         rules={[
           {
@@ -129,27 +130,39 @@ export default function AddAssetForm({ onClose }) {
         ]}
       >
         <InputNumber
-          placeholder="Enter coin amount"
+          placeholder="수량 입력"
           onChange={handleAmountChange}
           style={{ width: "100%" }}
         />
       </Form.Item>
 
-      <Form.Item label="Price" name="price">
-        <InputNumber onChange={handlePriceChange} style={{ width: "100%" }} />
+      <Form.Item label="매수가" name="price">
+        <InputNumber
+          onChange={handlePriceChange}
+          style={{ width: "100%" }}
+          prefix="₩"
+          formatter={addComma}
+          parser={(v) => v.replace(/,/g, "")}
+        />
       </Form.Item>
 
-      <Form.Item label="Date & Time" name="date">
+      <Form.Item label="매수 일시" name="date">
         <DatePicker showTime />
       </Form.Item>
 
-      <Form.Item label="Total" name="total">
-        <InputNumber disabled style={{ width: "100%" }} />
+      <Form.Item label="총액" name="total">
+        <InputNumber
+          disabled
+          style={{ width: "100%" }}
+          prefix="₩"
+          formatter={addComma}
+          parser={(v) => v.replace(/,/g, "")}
+        />
       </Form.Item>
 
       <Form.Item>
         <Button type="primary" htmlType="submit">
-          Add Asset
+          자산 추가
         </Button>
       </Form.Item>
     </Form>
