@@ -1,14 +1,19 @@
+import fs from 'node:fs'
+
 // KIS 모의투자 서버 주소
 const BASE_URL = 'https://openapivts.koreainvestment.com:29443'
 
-// 발급받은 토큰을 저장해 두는 변수 (함수가 켜져 있는 동안 재사용)
-let savedToken = null
-let tokenExpireTime = 0
+// vercel dev는 요청마다 함수를 새로 띄워 메모리 변수가 사라지므로 파일에 저장 (토큰 발급은 1분당 1회 제한)
+// shortcut: /tmp는 Vercel 인스턴스끼리 공유되지 않음, 배포 후에도 제한에 걸리면 Vercel KV 등으로 교체
+const TOKEN_FILE = '/tmp/kis_token.json'
 
 async function getToken() {
 	// 저장된 토큰이 아직 유효하면 그대로 사용
-	if (savedToken && Date.now() < tokenExpireTime) {
-		return savedToken
+	try {
+		const saved = JSON.parse(fs.readFileSync(TOKEN_FILE, 'utf-8'))
+		if (Date.now() < saved.expireTime) return saved.token
+	} catch {
+		// 파일이 없거나 깨졌으면 새로 발급
 	}
 
 	const res = await fetch(BASE_URL + '/oauth2/tokenP', {
@@ -23,13 +28,13 @@ async function getToken() {
 	const data = await res.json()
 
 	if (!data.access_token) {
-		throw new Error('토큰 발급 실패')
+		throw new Error('토큰 발급 실패: ' + JSON.stringify(data))
 	}
 
-	savedToken = data.access_token
 	// 만료 1시간 전까지만 사용 (expires_in은 초 단위)
-	tokenExpireTime = Date.now() + (data.expires_in - 3600) * 1000
-	return savedToken
+	const expireTime = Date.now() + (data.expires_in - 3600) * 1000
+	fs.writeFileSync(TOKEN_FILE, JSON.stringify({ token: data.access_token, expireTime }))
+	return data.access_token
 }
 
 export default async function handler(req, res) {
@@ -77,6 +82,7 @@ export default async function handler(req, res) {
 			rate: Number(data.output.prdy_ctrt),
 		})
 	} catch (err) {
+		console.error(err) // 실제 원인은 vercel dev 터미널에서 확인
 		res.status(500).json({ error: '현재가를 불러오지 못했어요' })
 	}
 }
