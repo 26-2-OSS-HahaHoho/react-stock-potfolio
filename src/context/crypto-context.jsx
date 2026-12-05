@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { fetchPrice } from "../api";
-import { stockAssets, stockList } from "../data";
+import { MARKET_ID, stockAssets, stockList } from "../data";
 import { percentDifference } from "../utils";
 
 const CryptoContext = createContext({
@@ -35,12 +35,12 @@ export function CryptoContextProvider({ children }) {
     for (let i = 0; i < 2; i++) {
       try {
         const data = await fetchPrice(stock.id);
-        result.push({
+        return {
           ...stock,
           price: data.price,
           rate: data.rate,
           marketCap: data.marketCap,
-        });
+        };
       } catch (err) {
         await wait(1500);
       }
@@ -60,7 +60,8 @@ export function CryptoContextProvider({ children }) {
       return {
         ...asset,
         grow: asset.price < nowPrice,
-        growPercent: percentDifference(nowPrice, asset.price),
+        // 매수가가 0이면 나눌 수 없으니 0%로 표시
+        growPercent: asset.price > 0 ? percentDifference(nowPrice, asset.price) : 0,
         totalAmount: asset.amount * nowPrice,
         totalProfit: asset.amount * nowPrice - asset.amount * asset.price,
         name: stock ? stock.name : asset.id,
