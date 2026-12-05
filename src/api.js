@@ -8,23 +8,29 @@ export async function fetchPrice(code) {
 	return data
 }
 
-// 기간 수익률 불러오기
+// 기간 수익률 불러오기 (api/chart.js 호출)
 // 돌려주는 형태: [{ code, totalRate, points: [{ date: "YYYYMMDD", rate }] }]  (rate = 시작일 대비 누적 수익률 %)
-// shortcut: UI 확인용 가짜 데이터, api 단(일별 시세 inquire-daily-price)이 생기면 그 호출로 교체
 export async function fetchReturns(codes, from, to) {
-	await new Promise((resolve) => setTimeout(resolve, 400))
-	const dates = []
-	for (let d = new Date(from.slice(0, 4), from.slice(4, 6) - 1, from.slice(6)); ; d.setDate(d.getDate() + 1)) {
-		const ymd = d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0')
-		if (ymd > to) break
-		if (d.getDay() !== 0 && d.getDay() !== 6) dates.push(ymd)
+	const result = []
+	for (const code of codes) {
+		const res = await fetch('/api/chart?code=' + code + '&from=' + from + '&to=' + to)
+		const data = await res.json()
+		if (!res.ok) {
+			throw new Error(data.error)
+		}
+		if (data.prices.length === 0) {
+			throw new Error('선택한 기간에 거래일이 없어요')
+		}
+
+		// 첫날 종가 기준 누적 수익률 = (그날 종가 - 첫날 종가) / 첫날 종가 * 100
+		const first = data.prices[0].close
+		const points = data.prices.map((p) => ({
+			date: p.date,
+			rate: +(((p.close - first) / first) * 100).toFixed(2),
+		}))
+
+		result.push({ code, totalRate: points[points.length - 1].rate, points })
+		await new Promise((resolve) => setTimeout(resolve, 500)) // 호출 제한 때문에 간격 두기
 	}
-	return codes.map((code) => {
-		let rate = 0
-		const points = dates.map((date, i) => {
-			if (i > 0) rate += Math.random() * 4 - 1.9
-			return { date, rate: +rate.toFixed(2) }
-		})
-		return { code, totalRate: rate, points }
-	})
+	return result
 }
