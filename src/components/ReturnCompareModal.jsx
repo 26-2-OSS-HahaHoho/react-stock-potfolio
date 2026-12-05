@@ -63,6 +63,9 @@ export default function ReturnCompareModal({ stock, onClose }) {
 
   const nameOf = (id) => crypto.find((c) => c.id === id)?.name ?? id;
 
+  // 닫힌 상태(stock = null)에서는 이전 결과가 남아 있어도 그리지 않음
+  if (!stock) return null;
+
   const chartData = result && {
     labels: result[0]?.points.map((p) => dayjs(p.date).format("MM.DD")) ?? [],
     datasets: result.map((r, i) => ({
