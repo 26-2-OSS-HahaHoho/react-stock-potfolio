@@ -49,16 +49,7 @@ export default function AppHeader() {
           value: coin.id,
           icon: coin.icon,
         }))}
-        optionRender={(option) => (
-          <Space>
-            <img
-              style={{ width: 20 }}
-              src={option.data.icon}
-              alt={option.data.label}
-            />{" "}
-            {option.data.label}
-          </Space>
-        )}
+        optionRender={(option) => <Space>{option.data.label}</Space>}
       />
       <Button type="primary" onClick={() => setDrawer(true)}>
         자산 추가

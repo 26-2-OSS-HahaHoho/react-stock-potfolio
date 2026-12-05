@@ -1,4 +1,6 @@
-import { Table } from "antd";
+import { Button, Table } from "antd";
+import { useState } from "react";
+import ReturnCompareModal from "../ReturnCompareModal";
 import { useCrypto } from "../../context/crypto-context";
 import { addComma, changeColor, formatWon } from "../../utils";
 
@@ -46,10 +48,12 @@ const columns = [
 
 export default function AssetsTable() {
   const { assets } = useCrypto();
+  const [compareStock, setCompareStock] = useState(null); // 비교 팝업을 연 종목
 
   // 같은 코인을 여러 번 추가하면 id가 겹치므로 index를 key로 사용
   const data = assets.map((a, index) => ({
     key: index,
+    id: a.id,
     name: a.name,
     price: a.price,
     currentPrice: a.currentPrice,
@@ -58,5 +62,19 @@ export default function AssetsTable() {
     growPercent: a.growPercent,
   }));
 
-  return <Table pagination={false} columns={columns} dataSource={data} />;
+  const compareColumn = {
+    title: "수익률 비교",
+    render: (_, row) => (
+      <Button size="small" onClick={() => setCompareStock(row)}>
+        비교
+      </Button>
+    ),
+  };
+
+  return (
+    <>
+      <Table pagination={false} columns={[...columns, compareColumn]} dataSource={data} />
+      <ReturnCompareModal stock={compareStock} onClose={() => setCompareStock(null)} />
+    </>
+  );
 }

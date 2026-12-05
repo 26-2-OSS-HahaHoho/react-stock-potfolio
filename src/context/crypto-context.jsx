@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { fetchPrice } from "../api";
-import { MARKET_ID, stockAssets, stockList } from "../data";
+import { stockAssets, stockList } from "../data";
 import { percentDifference } from "../utils";
 
 const CryptoContext = createContext({
@@ -35,13 +35,20 @@ export function CryptoContextProvider({ children }) {
     for (let i = 0; i < 2; i++) {
       try {
         const data = await fetchPrice(stock.id);
-        return { ...stock, price: data.price, rate: data.rate, marketCap: data.marketCap };
+        result.push({
+          ...stock,
+          price: data.price,
+          rate: data.rate,
+          marketCap: data.marketCap,
+        });
       } catch (err) {
         await wait(1500);
       }
     }
     // 두 번 다 실패하면 null (저장된 가격을 그대로 씀)
-    setError("일부 종목의 현재가를 불러오지 못했어요. 마지막으로 불러온 가격으로 표시합니다.");
+    setError(
+      "일부 종목의 현재가를 불러오지 못했어요. 마지막으로 불러온 가격으로 표시합니다.",
+    );
     return null;
   }
 
@@ -53,8 +60,7 @@ export function CryptoContextProvider({ children }) {
       return {
         ...asset,
         grow: asset.price < nowPrice,
-        // 매수가가 0이면 나눌 수 없으니 0%로 표시
-        growPercent: asset.price > 0 ? percentDifference(nowPrice, asset.price) : 0,
+        growPercent: percentDifference(nowPrice, asset.price),
         totalAmount: asset.amount * nowPrice,
         totalProfit: asset.amount * nowPrice - asset.amount * asset.price,
         name: stock ? stock.name : asset.id,
@@ -76,7 +82,7 @@ export function CryptoContextProvider({ children }) {
       // 저장해 둔 가격 (없으면 0)
       const prices = JSON.parse(localStorage.getItem(PRICE_KEY) || "{}");
       let list = stockList.map((s) =>
-        prices[s.id] ? { ...s, ...prices[s.id] } : { ...s, price: 0, rate: 0 }
+        prices[s.id] ? { ...s, ...prices[s.id] } : { ...s, price: 0, rate: 0 },
       );
 
       // 1) 저장된 가격으로 화면 바로 보여주기 (로딩 화면 없음)
@@ -99,7 +105,11 @@ export function CryptoContextProvider({ children }) {
           setAssets((prev) => mapAssets(prev, list));
 
           // 다음에 들어올 때 쓰도록 가격 저장
-          prices[data.id] = { price: data.price, rate: data.rate, marketCap: data.marketCap };
+          prices[data.id] = {
+            price: data.price,
+            rate: data.rate,
+            marketCap: data.marketCap,
+          };
           localStorage.setItem(PRICE_KEY, JSON.stringify(prices));
         }
         await wait(500); // 호출 제한 때문에 간격 두기
@@ -144,7 +154,15 @@ export function CryptoContextProvider({ children }) {
 
   return (
     <CryptoContext.Provider
-      value={{ loading, refreshing, error, crypto, assets, addAsset, removeAsset }}
+      value={{
+        loading,
+        refreshing,
+        error,
+        crypto,
+        assets,
+        addAsset,
+        removeAsset,
+      }}
     >
       {children}
     </CryptoContext.Provider>
