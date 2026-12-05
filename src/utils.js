@@ -28,3 +28,19 @@ export function formatWon(num) {
   const won = Math.round(num);
   return (won < 0 ? "-" : "") + "₩" + addComma(Math.abs(won));
 }
+
+// 업종별 분포: 보유 자산을 업종(sector)으로 묶어 평가금액과 비중(%) 계산, 비중 큰 순
+// assets: [{ id, name, totalAmount }], stocks: [{ id, sector }]
+export function groupBySector(assets, stocks) {
+  const total = assets.reduce((sum, a) => sum + a.totalAmount, 0);
+  const groups = {};
+  for (const a of assets) {
+    const sector = stocks.find((s) => s.id === a.id)?.sector ?? "기타";
+    groups[sector] ??= { sector, amount: 0, names: [] };
+    groups[sector].amount += a.totalAmount;
+    if (!groups[sector].names.includes(a.name)) groups[sector].names.push(a.name);
+  }
+  return Object.values(groups)
+    .map((g) => ({ ...g, percent: total > 0 ? (g.amount / total) * 100 : 0 }))
+    .sort((a, b) => b.amount - a.amount);
+}

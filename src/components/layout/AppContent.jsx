@@ -2,6 +2,7 @@ import { Layout, Typography } from 'antd'
 import { useCrypto } from '../../context/crypto-context'
 import AssetsTable from './AssetsTable'
 import PortfolioChart from './PortfolioChart'
+import SectorTable from './SectorTable'
 import { formatWon } from '../../utils'
 
 const contentStyle = {
@@ -30,6 +31,7 @@ export default function AppContent() {
 			</Typography.Title>
 			<PortfolioChart />
 			<AssetsTable />
+			<SectorTable />
 		</Layout.Content>
 	)
 }
