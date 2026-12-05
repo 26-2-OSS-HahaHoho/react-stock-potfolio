@@ -1,4 +1,6 @@
 // 대표 종목 20개 (가격은 API에서 불러옴)
+// 시장 비교용 종목 (KODEX 200)
+export const MARKET_ID = "069500";
 // sector: 업종, type: 유형 (분산투자 점수 계산용)
 export const stockList = [
   { id: "005930", name: "삼성전자", sector: "반도체", type: "개별종목" },
