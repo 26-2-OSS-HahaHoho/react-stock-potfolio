@@ -33,7 +33,7 @@ export function CryptoContextProvider({ children }) {
         const data = await fetchPrice(stock.id);
         return { ...stock, price: data.price, rate: data.rate, marketCap: data.marketCap };
       } catch (err) {
-        await wait(1000);
+        await wait(1500);
       }
     }
     // 두 번 다 실패하면 가격 0으로 두고 경고 메시지 저장
@@ -46,7 +46,7 @@ export function CryptoContextProvider({ children }) {
     const result = [];
     for (const stock of list) {
       result.push(await getStock(stock));
-      await wait(300); // 호출 제한 때문에 간격 두기
+      await wait(500); // 호출 제한 때문에 간격 두기
     }
     return result;
   }
@@ -101,7 +101,7 @@ export function CryptoContextProvider({ children }) {
       for (const stock of rest) {
         const data = await getStock(stock);
         setCrypto((prev) => prev.map((s) => (s.id === data.id ? data : s)));
-        await wait(300);
+        await wait(500);
       }
     }
     preload();
