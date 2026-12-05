@@ -56,16 +56,7 @@ export default function AddAssetForm({ onClose }) {
           value: coin.id,
           icon: coin.icon,
         }))}
-        optionRender={(option) => (
-          <Space>
-            <img
-              style={{ width: 20 }}
-              src={option.data.icon}
-              alt={option.data.label}
-            />{" "}
-            {option.data.label}
-          </Space>
-        )}
+        optionRender={(option) => <Space>{option.data.label}</Space>}
       />
     );
   }
@@ -136,7 +127,11 @@ export default function AddAssetForm({ onClose }) {
         />
       </Form.Item>
 
-      <Form.Item label="매수가" name="price">
+      <Form.Item
+        label="매수가"
+        name="price"
+        rules={[{ required: true, type: "number", min: 1 }]}
+      >
         <InputNumber
           onChange={handlePriceChange}
           style={{ width: "100%" }}
