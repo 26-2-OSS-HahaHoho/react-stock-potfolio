@@ -59,16 +59,22 @@ export default async function handler(req, res) {
 			'?FID_COND_MRKT_DIV_CODE=J&FID_INPUT_ISCD=' +
 			code
 
-		const kisRes = await fetch(url, {
-			headers: {
-				'content-type': 'application/json',
-				authorization: 'Bearer ' + token,
-				appkey: process.env.KIS_APP_KEY,
-				appsecret: process.env.KIS_APP_SECRET,
-				tr_id: 'FHKST01010100',
-			},
-		})
-		const data = await kisRes.json()
+		// 모의투자 서버는 초당 2건 제한(EGW00201): 걸리면 1초 쉬고 최대 3번까지 다시 시도
+		let data
+		for (let i = 0; i < 3; i++) {
+			const kisRes = await fetch(url, {
+				headers: {
+					'content-type': 'application/json',
+					authorization: 'Bearer ' + token,
+					appkey: process.env.KIS_APP_KEY,
+					appsecret: process.env.KIS_APP_SECRET,
+					tr_id: 'FHKST01010100',
+				},
+			})
+			data = await kisRes.json()
+			if (data.msg_cd !== 'EGW00201') break
+			await new Promise((resolve) => setTimeout(resolve, 1000))
+		}
 
 		// rt_cd가 "0"이 아니면 실패
 		if (data.rt_cd !== '0') {
