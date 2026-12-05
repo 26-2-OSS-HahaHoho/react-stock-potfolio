@@ -1,5 +1,6 @@
 import { Table } from "antd";
 import { useCrypto } from "../../context/crypto-context";
+import { addComma, changeColor, formatWon } from "../../utils";
 
 const columns = [
   {
@@ -13,18 +14,21 @@ const columns = [
     dataIndex: "price",
     defaultSortOrder: "descend",
     sorter: (a, b) => a.price - b.price,
+    render: formatWon,
   },
   {
     title: "수량",
     dataIndex: "amount",
     defaultSortOrder: "descend",
     sorter: (a, b) => a.amount - b.amount,
+    render: addComma,
   },
   {
     title: "현재가",
     dataIndex: "currentPrice",
     defaultSortOrder: "descend",
     sorter: (a, b) => a.currentPrice - b.currentPrice,
+    render: formatWon,
   },
   {
     title: "수익률",
@@ -32,8 +36,8 @@ const columns = [
     defaultSortOrder: "descend",
     sorter: (a, b) => a.growPercent - b.growPercent,
     render: (value, row) => (
-      <span style={{ color: row.grow ? "#3f8600" : "#cf1322" }}>
-        {row.grow ? "+" : "-"}
+      <span style={{ color: changeColor(row.currentPrice - row.price) }}>
+        {row.currentPrice > row.price ? "+" : row.currentPrice < row.price ? "-" : ""}
         {value}%
       </span>
     ),

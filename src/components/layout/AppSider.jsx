@@ -1,4 +1,4 @@
-import { ArrowDownOutlined, ArrowUpOutlined } from '@ant-design/icons'
+import { ArrowDownOutlined, ArrowUpOutlined, MinusOutlined } from '@ant-design/icons'
 import {
 	Button,
 	Card,
@@ -12,7 +12,7 @@ import {
 
 import { useContext } from 'react'
 import CryptoContext from '../../context/crypto-context'
-import { capitalize } from '../../utils'
+import { addComma, changeColor, formatWon } from '../../utils'
 
 const siderStyle = {
 	padding: '1rem',
@@ -26,36 +26,37 @@ export default function AppSider() {
 			{assets.map((asset, index) => (
 				<Card key={index} style={{ marginBottom: '1rem' }}>
 					<Statistic
-						title={capitalize(asset.id)}
-						value={asset.totalAmount}
-						precision={2}
-						valueStyle={{ color: asset.grow ? '#3f8600' : '#cf1322' }}
-						prefix={asset.grow ? <ArrowUpOutlined /> : <ArrowDownOutlined />}
-						suffix='$'
+						title={asset.name}
+						value={formatWon(asset.totalAmount)}
+						valueStyle={{ color: changeColor(asset.totalProfit) }}
+						prefix={
+							asset.totalProfit > 0 ? <ArrowUpOutlined /> :
+							asset.totalProfit < 0 ? <ArrowDownOutlined /> : <MinusOutlined />
+						}
 					/>
 					<List
 						size='small'
 						dataSource={[
 							{
-								title: 'Total Profit',
+								title: '평가손익',
 								value: asset.totalProfit,
 								withTag: true,
 							},
-							{ title: 'Asset Amount', value: asset.amount, isPlain: true },
+							{ title: '보유 수량', value: asset.amount, isPlain: true },
 						]}
 						renderItem={item => (
 							<List.Item>
 								<span>{item.title}</span>
 								<span>
 									{item.withTag && (
-										<Tag color={asset.grow ? 'green' : 'red'}>
+										<Tag color={changeColor(asset.totalProfit)}>
 											{asset.growPercent}%
 										</Tag>
 									)}
-									{item.isPlain && item.value}
+									{item.isPlain && addComma(item.value)}
 									{!item.isPlain && (
-										<Typography.Text type={asset.grow ? 'success' : 'danger'}>
-											{item.value.toFixed(2)}$
+										<Typography.Text style={{ color: changeColor(asset.totalProfit) }}>
+											{formatWon(item.value)}
 										</Typography.Text>
 									)}
 								</span>

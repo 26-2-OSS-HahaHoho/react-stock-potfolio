@@ -11,7 +11,7 @@ export default function PortfolioChart() {
 		labels: assets.map(a => a.name),
 		datasets: [
 			{
-				label: '$',
+				label: '₩',
 				data: assets.map(a => a.totalAmount),
 				backgroundColor: [
 					'rgba(255, 99, 132, 1)',

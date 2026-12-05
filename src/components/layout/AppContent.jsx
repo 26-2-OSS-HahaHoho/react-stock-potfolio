@@ -2,6 +2,7 @@ import { Layout, Typography } from 'antd'
 import { useCrypto } from '../../context/crypto-context'
 import AssetsTable from './AssetsTable'
 import PortfolioChart from './PortfolioChart'
+import { formatWon } from '../../utils'
 
 const contentStyle = {
 	textAlign: 'center',
@@ -22,12 +23,10 @@ export default function AppContent() {
 	return (
 		<Layout.Content style={contentStyle}>
 			<Typography.Title level={3} style={{ textAlign: 'left', color: '#fff' }}>
-				Portfolio:{' '}
-				{assets
+				총 평가금액:{' '}
+				{formatWon(assets
 					.map(asset => asset.amount * cryptoPriceMap[asset.id])
-					.reduce((acc, v) => (acc += v), 0)
-					.toFixed(2)}
-				$
+					.reduce((acc, v) => (acc += v), 0))}
 			</Typography.Title>
 			<PortfolioChart />
 			<AssetsTable />

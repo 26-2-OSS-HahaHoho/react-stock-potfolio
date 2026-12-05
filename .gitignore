@@ -27,3 +27,4 @@ dist-ssr
 .kis_token_real.json
 .env*.local
 .vercel
+.env*
