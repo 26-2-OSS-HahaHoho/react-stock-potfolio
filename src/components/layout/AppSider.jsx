@@ -2,6 +2,7 @@ import { ArrowDownOutlined, ArrowUpOutlined, MinusOutlined } from '@ant-design/i
 import {
 	Button,
 	Card,
+	Grid,
 	Layout,
 	List,
 	Popconfirm,
@@ -20,9 +21,11 @@ const siderStyle = {
 
 export default function AppSider() {
 	const { assets, removeAsset } = useContext(CryptoContext)
+	const screens = Grid.useBreakpoint()
+	const isMobile = screens.md === false // 768px보다 좁으면 모바일
 
 	return (
-		<Layout.Sider width='25%' style={siderStyle}>
+		<Layout.Sider width={isMobile ? '100%' : '25%'} style={siderStyle}>
 			{assets.map((asset, index) => (
 				<Card key={index} style={{ marginBottom: '1rem' }}>
 					<Statistic

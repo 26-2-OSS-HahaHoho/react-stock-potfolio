@@ -1,11 +1,14 @@
 import { ArcElement, Chart as ChartJS, Legend, Tooltip } from "chart.js";
 import { Pie } from "react-chartjs-2";
+import { Grid } from "antd";
 import { useCrypto } from "../../context/crypto-context";
 
 ChartJS.register(ArcElement, Tooltip, Legend);
 
 export default function PortfolioChart() {
   const { assets } = useCrypto();
+  const screens = Grid.useBreakpoint();
+  const isMobile = screens.md === false; // 768px보다 좁으면 모바일
 
   const data = {
     labels: assets.map((a) => a.name),
@@ -29,7 +32,7 @@ export default function PortfolioChart() {
     <div
       style={{
         position: "relative", // Chart.js가 크기를 잴 때 필요
-        height: 480,
+        height: isMobile ? 280 : 480, // 모바일에서는 차트를 작게
         maxWidth: 480,
         width: "100%",
         margin: "0 auto 1rem",

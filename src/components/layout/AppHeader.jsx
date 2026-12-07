@@ -1,4 +1,4 @@
-import { Button, Drawer, Layout, Modal, Select, Space } from "antd";
+import { Button, Drawer, Grid, Layout, Modal, Select, Space } from "antd";
 import { useEffect, useState } from "react";
 import { useCrypto } from "../../context/crypto-context";
 import AddAssetForm from "../AddAssetForm";
@@ -20,6 +20,8 @@ export default function AppHeader() {
   const [modal, setModal] = useState(false);
   const [drawer, setDrawer] = useState(false);
   const { crypto } = useCrypto();
+  const screens = Grid.useBreakpoint();
+  const isMobile = screens.md === false; // 768px보다 좁으면 모바일
 
   useEffect(() => {
     const keypress = (event) => {
@@ -39,7 +41,7 @@ export default function AppHeader() {
   return (
     <Layout.Header style={headerStyle}>
       <Select
-        style={{ width: 250 }}
+        style={{ width: isMobile ? 170 : 250 }}
         open={select}
         onSelect={handleSelect}
         onClick={() => setSelect((prev) => !prev)}
@@ -60,7 +62,7 @@ export default function AppHeader() {
       </Modal>
 
       <Drawer
-        width={600}
+        width={isMobile ? "100%" : 600} // 모바일에서는 화면 전체
         title="자산 추가"
         onClose={() => setDrawer(false)}
         open={drawer}
