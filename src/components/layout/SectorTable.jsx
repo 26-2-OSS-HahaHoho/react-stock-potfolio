@@ -115,7 +115,13 @@ export default function SectorTable() {
         </div>
       )}
 
-      <Table pagination={false} columns={columns} dataSource={data} rowKey="sector" />
+      <Table
+        pagination={false}
+        columns={columns}
+        dataSource={data}
+        rowKey="sector"
+        scroll={{ x: "max-content" }} // 화면보다 넓으면 표만 가로 스크롤
+      />
     </div>
   );
 }

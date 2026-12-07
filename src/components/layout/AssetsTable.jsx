@@ -73,7 +73,12 @@ export default function AssetsTable() {
 
   return (
     <>
-      <Table pagination={false} columns={[...columns, compareColumn]} dataSource={data} />
+      <Table
+        pagination={false}
+        columns={[...columns, compareColumn]}
+        dataSource={data}
+        scroll={{ x: "max-content" }} // 화면보다 넓으면 표만 가로 스크롤
+      />
       <ReturnCompareModal stock={compareStock} onClose={() => setCompareStock(null)} />
     </>
   );
