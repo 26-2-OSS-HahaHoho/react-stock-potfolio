@@ -44,3 +44,28 @@ export function groupBySector(assets, stocks) {
     .map((g) => ({ ...g, percent: total > 0 ? (g.amount / total) * 100 : 0 }))
     .sort((a, b) => b.amount - a.amount);
 }
+
+// 매수일로부터 며칠 지났는지 계산
+export function holdDays(date) {
+  const start = new Date(date).getTime();
+  if (isNaN(start)) return 0; // 날짜가 없거나 잘못된 경우
+  const diff = Date.now() - start;
+  return Math.max(0, Math.floor(diff / (1000 * 60 * 60 * 24)));
+}
+
+// 보유 기간에 따라 자라는 단계
+const STAGES = [
+  { min: 0, icon: "🌱", name: "새싹", next: 30 },
+  { min: 30, icon: "🌿", name: "묘목", next: 90 },
+  { min: 90, icon: "🌳", name: "나무", next: 365 },
+  { min: 365, icon: "🍎", name: "열매 맺은 나무", next: null },
+];
+
+// 보유 일수로 현재 단계 찾기
+export function holdStage(days) {
+  let stage = STAGES[0];
+  for (let i = 0; i < STAGES.length; i++) {
+    if (days >= STAGES[i].min) stage = STAGES[i];
+  }
+  return stage;
+}

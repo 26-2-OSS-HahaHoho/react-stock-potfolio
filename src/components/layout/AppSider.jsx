@@ -14,6 +14,7 @@ import {
 import { useContext } from 'react'
 import CryptoContext from '../../context/crypto-context'
 import { addComma, changeColor, formatWon } from '../../utils'
+import HoldBadge from '../HoldBadge'
 
 const siderStyle = {
 	padding: '1rem',
@@ -66,6 +67,8 @@ export default function AppSider() {
 							</List.Item>
 						)}
 					/>
+					{/* 장기보유 키우기: 보유 기간에 따라 새싹 → 묘목 → 나무 → 열매 */}
+					<HoldBadge date={asset.date} />
 					{/* 삭제 버튼: 확인창에서 삭제를 누르면 index번째 자산 삭제 */}
 					<Popconfirm
 						title='이 자산을 삭제할까요?'
