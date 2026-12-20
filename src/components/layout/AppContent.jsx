@@ -14,20 +14,16 @@ const contentStyle = {
 }
 
 export default function AppContent() {
-	const { assets, crypto } = useCrypto()
+	const { assets } = useCrypto()
 
-	const cryptoPriceMap = crypto.reduce((acc, c) => {
-		acc[c.id] = c.price
-		return acc
-	}, {})
+	// 카드와 같은 값(totalAmount)을 더해서 총 평가금액 계산
+	const total = assets.reduce((acc, asset) => acc + asset.totalAmount, 0)
 
 	return (
 		<Layout.Content style={contentStyle}>
 			<Typography.Title level={3} style={{ textAlign: 'left', color: '#fff' }}>
 				총 평가금액:{' '}
-				{formatWon(assets
-					.map(asset => asset.amount * cryptoPriceMap[asset.id])
-					.reduce((acc, v) => (acc += v), 0))}
+				{formatWon(total)}
 			</Typography.Title>
 			<PortfolioChart />
 			<AssetsTable />
